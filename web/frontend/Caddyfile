@@ -1,3 +1,11 @@
+{
+    # Derrière un proxy (Coolify / Traefik) : faire confiance à ses en-têtes
+    # X-Forwarded-* pour que Django sache que la visite est en HTTPS.
+    servers {
+        trusted_proxies static private_ranges
+    }
+}
+
 # SITE_ADDRESS = vos domaines (ex: "britannia-pub.ch, www.britannia-pub.ch").
 # Caddy obtient et renouvelle automatiquement les certificats HTTPS.
 {$SITE_ADDRESS:localhost} {

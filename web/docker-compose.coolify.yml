@@ -1,0 +1,65 @@
+# Déploiement avec Coolify (Build Pack « Docker Compose »).
+#   Base Directory : /web
+#   Docker Compose Location : /docker-compose.coolify.yml
+# Le domaine et le HTTPS se règlent dans Coolify sur le service « web ».
+# Les variables SERVICE_* (mots de passe, clé secrète) sont générées
+# automatiquement par Coolify et visibles dans l'onglet « Environment Variables ».
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: britannia
+      POSTGRES_USER: ${SERVICE_USER_POSTGRES}
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d britannia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ..
+      dockerfile: web/backend/Dockerfile.coolify
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@db:5432/britannia
+      DJANGO_DEBUG: "0"
+      DJANGO_SECRET_KEY: ${SERVICE_BASE64_64_DJANGO}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+      DJANGO_SUPERUSER_USERNAME: ${ADMIN_USERNAME:-patron}
+      DJANGO_SUPERUSER_EMAIL: ${ADMIN_EMAIL:-info@britannia-pub.ch}
+      DJANGO_SUPERUSER_PASSWORD: ${SERVICE_PASSWORD_ADMIN}
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/site/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      - SERVICE_FQDN_WEB_80
+      - SITE_ADDRESS=:80
+    expose:
+      - "80"
+    volumes:
+      - media:/srv/media:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:

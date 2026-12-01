@@ -24,7 +24,31 @@ sens, réduites à 2000 px et compressées (le site reste rapide).
 
 ---
 
-## Mise en ligne sur un VPS Infomaniak
+## Mise en ligne avec Coolify (recommandé si Coolify est installé sur le serveur)
+
+1. Dans Coolify : **+ New › Resource** › choisir le dépôt GitHub
+   (« Public Repository » ou « Private Repository (with GitHub App) »).
+2. Réglages :
+   - **Branch** : la branche à déployer (ex. `main`)
+   - **Build Pack** : `Docker Compose`
+   - **Base Directory** : `/web`
+   - **Docker Compose Location** : `/docker-compose.coolify.yml`
+3. Cliquer **Continue**. Coolify affiche les services `db`, `backend`, `web`.
+   Sur le service **web**, mettre le domaine :
+   `https://britannia-pub.ch,https://www.britannia-pub.ch`
+   (enregistrements DNS **A** de ces domaines → IP du serveur Coolify).
+4. Onglet **Environment Variables** : les mots de passe sont générés
+   automatiquement. `SERVICE_PASSWORD_ADMIN` est le **mot de passe admin du
+   patron** (identifiant : `patron`). On peut le remplacer avant le 1er déploiement.
+5. **Deploy**. Au premier démarrage, le contenu du site actuel est importé.
+
+Site : `https://britannia-pub.ch` — admin : `https://britannia-pub.ch/admin`.
+Les photos et la base sont dans des volumes persistants (conservés entre les
+déploiements). Coolify peut aussi programmer des sauvegardes de la base.
+
+---
+
+## Mise en ligne sur un VPS Infomaniak (sans Coolify)
 
 ### 1. Préparer le serveur (une seule fois)
 

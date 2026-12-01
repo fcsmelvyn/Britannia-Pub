@@ -1,0 +1,11 @@
+{% load i18n %}
+{# Version Britannia Pub : un clic bascule entre Clair et Sombre. #}
+{% if not theme %}
+    <a class="block cursor-pointer h-[18px] leading-none hover:text-base-700 dark:hover:text-base-200"
+       title="{% trans 'Toggle dark/light mode' %}"
+       x-on:click="switchTheme(adminTheme == 'dark' ? 'light' : 'dark')">
+        <span class="material-symbols-outlined">
+            <span x-text="adminTheme == 'dark' ? 'dark_mode' : 'light_mode'"></span>
+        </span>
+    </a>
+{% endif %}

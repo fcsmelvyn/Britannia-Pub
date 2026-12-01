@@ -96,6 +96,7 @@ def site(request):
 
     return Response({
         "onglets": onglets,
+        "bouton_admin": p.afficher_bouton_admin,
         "accueil": accueil,
         "evenements": evenements if p.afficher_onglet_evenements else None,
         "menu": menu,

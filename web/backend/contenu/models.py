@@ -94,6 +94,11 @@ class Parametres(models.Model):
 
     # --- Onglets du menu de navigation ---
     afficher_onglet_evenements = models.BooleanField("Afficher l'onglet Événements", default=True)
+    afficher_bouton_admin = models.BooleanField(
+        "Afficher le bouton « Admin » sur le site",
+        default=True,
+        help_text="Petit bouton en haut à droite du site qui mène à cette administration.",
+    )
     afficher_onglet_menu = models.BooleanField(
         "Afficher l'onglet « Britannia pub menu »",
         default=False,
@@ -148,7 +153,7 @@ class PhotoAccueil(models.Model):
         "Description", max_length=200, blank=True, help_text="Texte alternatif (accessibilité / Google)."
     )
     ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True)
-    visible = models.BooleanField("Afficher sur le site", default=True)
+    visible = models.BooleanField("Visible", default=True, help_text="Décochez pour masquer du site sans supprimer.")
 
     class Meta:
         verbose_name = "Photo de l'accueil"
@@ -182,7 +187,7 @@ class Evenement(models.Model):
         help_text="Si coché, l'affiche disparaît du site le lendemain de la date.",
     )
     ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True)
-    visible = models.BooleanField("Afficher sur le site", default=True)
+    visible = models.BooleanField("Visible", default=True, help_text="Décochez pour masquer du site sans supprimer.")
 
     class Meta:
         verbose_name = "Événement"
@@ -210,7 +215,7 @@ class ImageMenu(models.Model):
         "Description", max_length=200, blank=True, help_text="Texte alternatif (accessibilité / Google)."
     )
     ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True)
-    visible = models.BooleanField("Afficher sur le site", default=True)
+    visible = models.BooleanField("Visible", default=True, help_text="Décochez pour masquer du site sans supprimer.")
 
     class Meta:
         verbose_name = "Image de menu"

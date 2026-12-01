@@ -59,6 +59,7 @@ class ParametresAdmin(ModelAdmin):
                 "afficher_onglet_evenements",
                 "afficher_onglet_menu",
                 "afficher_onglet_livraison",
+                "afficher_bouton_admin",
             ],
         }),
         ("Accueil", {

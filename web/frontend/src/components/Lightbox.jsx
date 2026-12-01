@@ -10,6 +10,15 @@ export default function Lightbox({ images, index, onClose }) {
 
   useEffect(() => setVisible(false), [i]);
 
+  // Bloque le défilement de la page tant que la visionneuse est ouverte
+  useEffect(() => {
+    const avant = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = avant;
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "ArrowLeft") prev();

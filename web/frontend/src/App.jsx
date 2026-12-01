@@ -20,7 +20,8 @@ const siActive = (contenu, element) => (contenu ? element : <Navigate to="/" rep
 
 export default function App() {
   const { data, erreur } = useSite();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
 
   useEffect(() => {
     document.title = `Britannia Pub - ${TITRES[pathname] || "Accueil"}`;
@@ -29,12 +30,13 @@ export default function App() {
 
   return (
     <>
-      <Header onglets={data?.onglets} />
+      <Header onglets={data?.onglets} boutonAdmin={data?.bouton_admin} />
       <main>
         {erreur && <p className="chargement">Le site est momentanément indisponible.</p>}
         {!data && !erreur && <p className="chargement">Chargement…</p>}
         {data && (
-          <Routes>
+          <div key={pathname} className="transition-page">
+          <Routes location={location}>
             <Route path="/" element={<Accueil data={data.accueil} />} />
             <Route path="/evenements" element={siActive(data.evenements, <Evenements data={data.evenements} />)} />
             <Route path="/menu" element={siActive(data.menu, <Menu data={data.menu} />)} />
@@ -46,6 +48,7 @@ export default function App() {
             <Route path="/menu_livraison.html" element={<Navigate to="/livraison" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </div>
         )}
       </main>
       <Footer reseaux={data?.reseaux || []} />

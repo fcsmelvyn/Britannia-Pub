@@ -52,7 +52,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],  # surcharges du thème (avant ceux des apps)
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -146,6 +146,8 @@ UNFOLD = {
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "SHOW_BACK_BUTTON": True,
+    "STYLES": [lambda request: static("contenu/admin.css")],
+    "SCRIPTS": [lambda request: static("contenu/admin.js")],
     "LOGIN": {"image": lambda request: static("contenu/connexion.jpg")},
     "COLORS": {
         "primary": {

@@ -42,21 +42,116 @@ a {
 /* HEADER & NAV */
 header {
     background: linear-gradient(to right, #2E8B57, #90EE90);
-    padding: 20px 0;
+    padding: 20px 16px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    position: relative;
+    z-index: 100;
+}
+
+.entete {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 28px;
+}
+
+@media (min-width: 769px) {
+    nav { padding: 0 110px; } /* laisse la place au bouton Admin */
 }
 
 nav div {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 15px 40px;
+    gap: 10px 40px;
 }
 
 nav a {
+    position: relative;
     font-weight: 600;
     font-size: 1.1rem;
     text-transform: uppercase;
+}
+
+/* Soulignement animé + page active */
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: #000;
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+nav a:hover::after,
+nav a.active::after { transform: scaleX(1); }
+
+/* Bouton vers l'administration */
+.bouton-admin {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.82);
+    color: #90EE90;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.bouton-admin:hover {
+    background: #000;
+    color: #fff;
+    transform: translateY(-50%) scale(1.05);
+}
+
+/* Bouton burger (mobile uniquement) */
+.burger {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+}
+
+.burger span {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 3px;
+    border-radius: 2px;
+    background: #000;
+    transition: transform 0.3s ease, opacity 0.2s ease, top 0.3s ease;
+}
+
+.burger span:nth-child(1) { top: 13px; }
+.burger span:nth-child(2) { top: 20px; }
+.burger span:nth-child(3) { top: 27px; }
+.burger.ouvert span:nth-child(1) { top: 20px; transform: rotate(45deg); }
+.burger.ouvert span:nth-child(2) { opacity: 0; }
+.burger.ouvert span:nth-child(3) { top: 20px; transform: rotate(-45deg); }
+
+/* Animation de changement de page */
+@keyframes apparition {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+.transition-page { animation: apparition 0.45s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+    .transition-page { animation: none; }
 }
 
 /* TITRES */
@@ -430,54 +525,113 @@ footer img:hover { transform: scale(1.2); }
 
 /* RESPONSIVE */
 @media (max-width: 1024px) {
-    .grid-portraits { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-portraits {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        padding: 0 16px;
+    }
     .contact-info { gap: 20px; }
     .grid-evenements { width: 92%; }
+    .underbrit-section { padding: 60px 16px; }
 }
 
 @media (max-width: 768px) {
-    h1, .page-evenements h1 { font-size: 2.5rem; }
-    h2 { font-size: 2rem; }
-    .page-evenements h1 { margin: 20px 0; }
-    .page-evenements h2 { font-size: 1.8rem; }
+    header { padding: 8px 16px; }
+    .entete { justify-content: flex-start; min-height: 44px; }
+    .burger { display: block; }
 
+    /* Menu déroulant animé */
+    nav {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: -16px;
+        right: -16px;
+        background: linear-gradient(to right, #2E8B57, #90EE90);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: max-height 0.35s ease, opacity 0.25s ease;
+    }
+    nav.ouvert { max-height: 400px; opacity: 1; }
     nav div {
         flex-direction: column;
         align-items: center;
-        gap: 15px;
+        gap: 0;
+        padding: 6px 0 12px;
     }
+    nav a {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 12px 16px;
+    }
+    nav a::after { left: 35%; right: 35%; bottom: 6px; }
+
+    h1, .page-evenements h1 { font-size: 2.3rem; line-height: 1.2; }
+    h2 { font-size: 1.7rem; line-height: 1.25; margin-bottom: 28px; }
+    .page-evenements h1 { margin: 24px 16px 16px; }
+    .page-evenements h2 { font-size: 1.6rem; margin: 24px 16px 16px; }
+
+    .accueil-photos { margin: 30px 0; }
+    .accueil-photos img { width: 75%; }
 
     .grid-portraits {
-        grid-template-columns: 1fr;
-        grid-auto-rows: 250px;
-        padding: 0 16px;
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 180px;
+        gap: 10px;
+        margin-bottom: 40px;
     }
+    .photo-hover { font-size: 1rem; text-align: center; padding: 8px; }
 
-    .accueil-photos img { width: 80%; }
-
-    .underbrit-content { flex-direction: column; }
-    .underbrit-text { text-align: center; flex-basis: auto; }
+    .underbrit-section { padding: 40px 16px; }
+    .underbrit-content { flex-direction: column; gap: 28px; }
+    .underbrit-text { text-align: left; flex-basis: auto; font-size: 1rem; line-height: 1.7; }
     .underbrit-image { flex-basis: auto; width: 100%; }
 
-    .google-maps iframe {
-        width: 90%;
-        height: 350px;
-    }
+    .contact-section { padding: 40px 16px; }
+    .contact-info { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; margin-top: 10px; }
+    .info-block { max-width: none; }
 
-    .grid-evenements { width: 94%; margin-bottom: 30px; }
+    .google-maps { margin: 20px 0 40px; }
+    .google-maps iframe { width: calc(100% - 32px); height: 300px; }
 
-    .lightbox .close { font-size: 2rem; top: 15px; right: 20px; }
-    .lightbox .prev, .lightbox .next { font-size: 2.5rem; }
-    .lightbox .prev { left: 20px; }
-    .lightbox .next { right: 20px; }
-    .lightbox img { max-width: 95%; max-height: 70%; }
+    .grid-evenements { width: auto; margin: 0 16px 30px; }
+    .grid-evenements img:hover { transform: none; }
 
-    footer img { width: 35px; height: 35px; }
+    .page-menu h1 { font-size: 2.3rem; margin: 24px 16px; }
+    .formules { gap: 16px; padding: 0 16px; }
+    .menu-img { width: 100%; }
+    .menu-img:hover { transform: none; }
 
-    .page-menu h1 { font-size: 2.5rem; margin: 20px 0; }
-    .menu-img { width: 92%; }
-    .page-livraison .intro h1 { font-size: 2.4rem; }
-    .platform-header { flex-direction: column; }
-    .platform-header h2 { text-align: center; font-size: 1.8rem; }
-    .photo-grid img { height: auto; }
+    .page-livraison .intro { padding: 32px 16px 24px; }
+    .page-livraison .intro h1 { font-size: 2.2rem; }
+    .page-livraison .intro p { font-size: 1.05rem; }
+    .platform-section { padding: 0 16px; margin-bottom: 50px; }
+    .platform-header { flex-direction: column; gap: 10px; }
+    .platform-header img { height: 70px; }
+    .platform-header h2 { text-align: center; font-size: 1.6rem; }
+    .photo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .photo-grid img { height: 170px; }
+
+    .lightbox img { max-width: 94%; max-height: 72%; }
+    .lightbox .close { font-size: 2.2rem; top: 12px; right: 18px; }
+    .lightbox .prev, .lightbox .next { top: auto; bottom: 28px; transform: none; font-size: 2.4rem; }
+    .lightbox .prev { left: 30%; }
+    .lightbox .next { right: 30%; }
+    .lightbox .prev:hover, .lightbox .next:hover { transform: scale(1.2); }
+
+    footer { padding: 24px 0; min-height: 0; }
+    footer img { width: 34px; height: 34px; }
+}
+
+@media (max-width: 380px) {
+    .contact-info { grid-template-columns: 1fr; }
+    .grid-portraits { grid-auto-rows: 150px; }
+    .bouton-admin span { display: none; }
+}
+
+/* Écrans tactiles : pas d'effet de survol « collant » */
+@media (hover: none) {
+    .photo-hover { display: none; }
+    .grid-portraits img:hover, .underbrit-image img:hover, .accueil-photos img:hover { transform: none; }
 }

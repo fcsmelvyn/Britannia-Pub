@@ -1,0 +1,40 @@
+/* ===== Britannia Pub : confort de lecture et animations de l'admin ===== */
+
+/* Textes un peu plus grands et contrastés */
+html { font-size: 15.5px; }
+.help, .helptext, [class*="text-xs"] { line-height: 1.45; }
+
+/* Petite animation à chaque changement de page */
+@keyframes brit-apparition {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+#main, main, #content, form#login-form {
+  animation: brit-apparition .28s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #main, main, #content, form#login-form { animation: none; }
+}
+
+/* Transition douce entre clair et sombre */
+body, #main, aside, header, nav, table, td, th, input, textarea, select {
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+
+/* Aperçus d'images : coins arrondis, jamais plus larges que l'écran */
+td img, .readonly img { max-width: 100%; height: auto; }
+
+/* Mobile : onglets des paramètres défilables, champs pleine largeur */
+@media (max-width: 768px) {
+  html { font-size: 16px; }
+  ul.tabs, nav[role="tablist"], [x-data*="activeTab"] > ul, [x-data*="activeTab"] nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  input[type="text"], input[type="url"], input[type="email"], textarea, select {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}

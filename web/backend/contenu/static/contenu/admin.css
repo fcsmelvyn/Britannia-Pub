@@ -1,25 +1,8 @@
-/* ===== Britannia Pub : confort de lecture et animations de l'admin ===== */
+/* ===== Britannia Pub : confort de lecture de l'admin ===== */
 
 /* Textes un peu plus grands et contrastés */
 html { font-size: 15.5px; }
 .help, .helptext, [class*="text-xs"] { line-height: 1.45; }
-
-/* Petite animation à chaque changement de page */
-@keyframes brit-apparition {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
-}
-#main, main, #content, form#login-form {
-  animation: brit-apparition .28s ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  #main, main, #content, form#login-form { animation: none; }
-}
-
-/* Transition douce entre clair et sombre */
-body, #main, aside, header, nav, table, td, th, input, textarea, select {
-  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
-}
 
 /* Aperçus d'images : coins arrondis, jamais plus larges que l'écran */
 td img, .readonly img { max-width: 100%; height: auto; }

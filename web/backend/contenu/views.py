@@ -5,7 +5,7 @@ from django.utils import timezone
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .models import Evenement, Parametres, PhotoAccueil
+from .models import Evenement, ImageMenu, Parametres, PhotoAccueil
 
 
 def url(f):
@@ -71,4 +71,34 @@ def site(request):
         if p.afficher_evenements_a_venir else None,
     }
 
-    return Response({"accueil": accueil, "evenements": evenements, "reseaux": reseaux})
+    def images_menu(page):
+        return [
+            {"id": im.id, "image": im.image.url, "description": im.description}
+            for im in ImageMenu.objects.filter(visible=True, page=page)
+        ]
+
+    onglets = [{"chemin": "/", "nom": "Accueil"}]
+    if p.afficher_onglet_menu:
+        onglets.append({"chemin": "/menu", "nom": p.menu_nom_onglet})
+    if p.afficher_onglet_evenements:
+        onglets.append({"chemin": "/evenements", "nom": "Evénements"})
+    if p.afficher_onglet_livraison:
+        onglets.append({"chemin": "/livraison", "nom": p.livraison_nom_onglet})
+
+    menu = {"titre": p.menu_titre, "images": images_menu(ImageMenu.MENU)} if p.afficher_onglet_menu else None
+    livraison = {
+        "titre": p.livraison_titre,
+        "intro": p.livraison_intro,
+        "sous_titre": p.livraison_sous_titre,
+        "logo": url(p.livraison_logo),
+        "images": images_menu(ImageMenu.LIVRAISON),
+    } if p.afficher_onglet_livraison else None
+
+    return Response({
+        "onglets": onglets,
+        "accueil": accueil,
+        "evenements": evenements if p.afficher_onglet_evenements else None,
+        "menu": menu,
+        "livraison": livraison,
+        "reseaux": reseaux,
+    })

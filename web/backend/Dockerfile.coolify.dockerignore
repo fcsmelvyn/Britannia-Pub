@@ -1,7 +1,6 @@
 *
 !web/backend
 !images
-images/menu
 web/backend/db.sqlite3
 web/backend/media
 web/backend/staticfiles

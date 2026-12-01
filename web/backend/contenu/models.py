@@ -92,6 +92,35 @@ class Parametres(models.Model):
         "Titre « événements à venir »", max_length=150, default="Événements à venir"
     )
 
+    # --- Onglets du menu de navigation ---
+    afficher_onglet_evenements = models.BooleanField("Afficher l'onglet Événements", default=True)
+    afficher_onglet_menu = models.BooleanField(
+        "Afficher l'onglet « Britannia pub menu »",
+        default=False,
+        help_text="Active la page avec la carte et les formules.",
+    )
+    afficher_onglet_livraison = models.BooleanField(
+        "Afficher l'onglet « Menus en livraison »",
+        default=False,
+        help_text="Active la page Uber Eats / Smood.",
+    )
+
+    # --- Page « Britannia pub menu » ---
+    menu_nom_onglet = models.CharField("Nom de l'onglet", max_length=50, default="Britannia pub menu")
+    menu_titre = models.CharField("Titre de la page", max_length=150, default="Britannia Pub Menu")
+
+    # --- Page « Menus en livraison » ---
+    livraison_nom_onglet = models.CharField("Nom de l'onglet", max_length=50, default="Menus en livraison")
+    livraison_titre = models.CharField("Titre de la page", max_length=150, default="Menus en livraison")
+    livraison_intro = models.TextField(
+        "Texte d'introduction",
+        blank=True,
+        default="Retrouvez nos plats disponibles sur place et en livraison via **Uber Eats** et **Smood**.",
+        help_text="Entourez un mot de **deux astérisques** pour le mettre en gras.",
+    )
+    livraison_sous_titre = models.CharField("Sous-titre", max_length=150, default="Uber Eats & Smood")
+    livraison_logo = models.ImageField("Logo des plateformes", upload_to="site/", blank=True)
+
     class Meta:
         verbose_name = "Paramètres du site"
         verbose_name_plural = "Paramètres du site"
@@ -102,6 +131,7 @@ class Parametres(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1  # une seule fiche possible
         optimise(self.underbrit_image)
+        optimise(self.livraison_logo)
         super().save(*args, **kwargs)
 
     @classmethod
@@ -117,7 +147,7 @@ class PhotoAccueil(models.Model):
     description = models.CharField(
         "Description", max_length=200, blank=True, help_text="Texte alternatif (accessibilité / Google)."
     )
-    ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True, help_text="Les plus petits numéros s'affichent en premier.")
+    ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True)
     visible = models.BooleanField("Afficher sur le site", default=True)
 
     class Meta:
@@ -151,7 +181,7 @@ class Evenement(models.Model):
         default=False,
         help_text="Si coché, l'affiche disparaît du site le lendemain de la date.",
     )
-    ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True, help_text="Les plus petits numéros s'affichent en premier.")
+    ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True)
     visible = models.BooleanField("Afficher sur le site", default=True)
 
     class Meta:
@@ -161,6 +191,34 @@ class Evenement(models.Model):
 
     def __str__(self):
         return self.titre
+
+    def save(self, *args, **kwargs):
+        optimise(self.image)
+        super().save(*args, **kwargs)
+
+
+class ImageMenu(models.Model):
+    """Images des pages « Britannia pub menu » et « Menus en livraison »."""
+
+    MENU = "menu"
+    LIVRAISON = "livraison"
+    PAGES = [(MENU, "Britannia pub menu (carte & formules)"), (LIVRAISON, "Menus en livraison")]
+
+    page = models.CharField("Page", max_length=20, choices=PAGES, default=MENU)
+    image = models.ImageField("Image", upload_to="menus/")
+    description = models.CharField(
+        "Description", max_length=200, blank=True, help_text="Texte alternatif (accessibilité / Google)."
+    )
+    ordre = models.PositiveIntegerField("Ordre", default=0, db_index=True)
+    visible = models.BooleanField("Afficher sur le site", default=True)
+
+    class Meta:
+        verbose_name = "Image de menu"
+        verbose_name_plural = "Images des menus"
+        ordering = ["page", "ordre", "id"]
+
+    def __str__(self):
+        return self.description or f"Image n°{self.pk}"
 
     def save(self, *args, **kwargs):
         optimise(self.image)

@@ -7,6 +7,8 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from django.templatetags.static import static
+from django.urls import reverse_lazy
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,6 +23,7 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
+    "unfold",  # thème de l'administration (doit être avant django.contrib.admin)
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -80,6 +83,7 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "fr-ch"
 TIME_ZONE = "Europe/Zurich"
 USE_I18N = True
+LOCALE_PATHS = [BASE_DIR / "locale"]  # traductions françaises du thème
 USE_TZ = True
 
 STATIC_URL = "/static/"
@@ -122,4 +126,63 @@ LOGGING = {
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "INFO"},
+}
+
+
+# ---------------------------------------------------------------------------
+# Thème de l'administration (Unfold) aux couleurs du Britannia Pub
+# ---------------------------------------------------------------------------
+def _lien(titre, icone, url):
+    return {"title": titre, "icon": icone, "link": reverse_lazy(url)}
+
+
+UNFOLD = {
+    "SITE_TITLE": "Britannia Pub",
+    "SITE_HEADER": "Britannia Pub",
+    "SITE_SUBHEADER": "Gestion du site",
+    "SITE_SYMBOL": "sports_bar",
+    "SITE_URL": "/",
+    "SITE_FAVICONS": [{"rel": "icon", "type": "image/x-icon", "href": lambda request: "/favicon.ico"}],
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "SHOW_BACK_BUTTON": True,
+    "LOGIN": {"image": lambda request: static("contenu/connexion.jpg")},
+    "COLORS": {
+        "primary": {
+            "50": "oklch(98.2% .018 155.826)",
+            "100": "oklch(96.2% .044 156.743)",
+            "200": "oklch(92.5% .084 155.995)",
+            "300": "oklch(87.1% .15 154.449)",
+            "400": "oklch(79.2% .209 151.711)",
+            "500": "oklch(72.3% .219 149.579)",
+            "600": "oklch(62.7% .194 149.214)",
+            "700": "oklch(52.7% .154 150.069)",
+            "800": "oklch(44.8% .119 151.328)",
+            "900": "oklch(39.3% .095 152.535)",
+            "950": "oklch(26.6% .065 152.934)",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": False,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Contenu du site",
+                "items": [
+                    _lien("Paramètres du site", "tune", "admin:contenu_parametres_changelist"),
+                    _lien("Photos de l'accueil", "photo_library", "admin:contenu_photoaccueil_changelist"),
+                    _lien("Événements", "event", "admin:contenu_evenement_changelist"),
+                    _lien("Images des menus", "restaurant_menu", "admin:contenu_imagemenu_changelist"),
+                ],
+            },
+            {
+                "title": "Comptes",
+                "collapsible": True,
+                "items": [
+                    _lien("Utilisateurs", "person", "admin:auth_user_changelist"),
+                    _lien("Groupes", "group", "admin:auth_group_changelist"),
+                ],
+            },
+        ],
+    },
 }

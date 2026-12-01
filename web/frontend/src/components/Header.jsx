@@ -1,12 +1,15 @@
 import { Link } from "react-router-dom";
 
-export default function Header() {
+const PAR_DEFAUT = [{ chemin: "/", nom: "Accueil" }];
+
+export default function Header({ onglets }) {
   return (
     <header>
       <nav>
         <div className="lien">
-          <Link to="/"><strong>Accueil</strong></Link>
-          <Link to="/evenements"><strong>Evénements</strong></Link>
+          {(onglets || PAR_DEFAUT).map((o) => (
+            <Link key={o.chemin} to={o.chemin}><strong>{o.nom}</strong></Link>
+          ))}
         </div>
       </nav>
     </header>

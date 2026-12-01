@@ -3,13 +3,14 @@
 Usage : python manage.py import_site [--source /chemin/vers/images] [--force]
 """
 from datetime import date
+from io import BytesIO
 from pathlib import Path
 
 from django.conf import settings
 from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
 
-from contenu.models import Evenement, Parametres, PhotoAccueil
+from contenu.models import Evenement, ImageMenu, Parametres, PhotoAccueil
 
 PHOTOS = [
     ("terasse.jpeg", "Terrasse principale"),
@@ -26,6 +27,12 @@ PHOTOS = [
 EVENEMENTS = [
     ("Programme annuel", Evenement.ANNUEL, "programme.jpeg", None),
     ("Cooling Break – reprises acoustiques", Evenement.A_VENIR, "4-12-26.jpg", date(2026, 12, 4)),
+]
+
+MENU = [
+    ("carte.jpeg", "Carte du menu"),
+    ("Formule_pizza.jpeg", "Formule pizza"),
+    ("Formule_burger.jpeg", "Formule burger"),
 ]
 
 UNDERBRIT = (
@@ -55,31 +62,48 @@ class Command(BaseCommand):
         src = Path(source)
         if not src.is_dir():
             raise CommandError(f"Dossier d'images introuvable : {src}")
-        if PhotoAccueil.objects.exists() and not force:
-            self.stdout.write(self.style.WARNING("Contenu déjà présent, rien à faire (utilisez --force)."))
-            return
         if force:
             PhotoAccueil.objects.all().delete()
             Evenement.objects.all().delete()
+            ImageMenu.objects.all().delete()
 
         def fichier(nom):
-            return File(open(src / nom, "rb"), name=nom)
+            with open(src / nom, "rb") as f:
+                return File(BytesIO(f.read()), name=nom)
 
+        # Chaque partie n'est importée que si elle est encore vide : on peut
+        # relancer la commande sans risque (nouvelles parties ajoutées seulement).
         p = Parametres.load()
-        p.logo = fichier("logo_blanc.svg")
-        p.underbrit_image = fichier("underbrit.jpeg")
-        p.underbrit_texte = UNDERBRIT
-        p.google_maps_embed = MAPS
-        p.save()
+        if not PhotoAccueil.objects.exists():
+            p.logo = fichier("logo_blanc.svg")
+            p.underbrit_image = fichier("underbrit.jpeg")
+            p.underbrit_texte = UNDERBRIT
+            p.google_maps_embed = MAPS
+            p.save()
+            for i, (nom, desc) in enumerate(PHOTOS):
+                PhotoAccueil.objects.create(image=fichier(nom), description=desc, ordre=i * 10)
+                self.stdout.write(f"  photo : {nom}")
 
-        for i, (nom, desc) in enumerate(PHOTOS):
-            PhotoAccueil.objects.create(image=fichier(nom), description=desc, ordre=i * 10)
-            self.stdout.write(f"  photo : {nom}")
+        if not Evenement.objects.exists():
+            for i, (titre, cat, nom, jour) in enumerate(EVENEMENTS):
+                Evenement.objects.create(
+                    titre=titre, categorie=cat, image=fichier(nom), date=jour, ordre=i * 10
+                )
+                self.stdout.write(f"  événement : {titre}")
 
-        for i, (titre, cat, nom, jour) in enumerate(EVENEMENTS):
-            Evenement.objects.create(
-                titre=titre, categorie=cat, image=fichier(nom), date=jour, ordre=i * 10
-            )
-            self.stdout.write(f"  événement : {titre}")
+        if not ImageMenu.objects.exists():
+            if not p.livraison_logo and (src / "logo_livraison.png").exists():
+                p.livraison_logo = fichier("logo_livraison.png")
+                p.save()
+            for i, (nom, desc) in enumerate(MENU):
+                ImageMenu.objects.create(page=ImageMenu.MENU, image=fichier(nom), description=desc, ordre=i * 10)
+                self.stdout.write(f"  menu : {nom}")
+            for i in range(1, 20):
+                nom = f"menu/menu{i}.jpeg"
+                if (src / nom).exists():
+                    ImageMenu.objects.create(
+                        page=ImageMenu.LIVRAISON, image=fichier(nom), description=f"Menu {i}", ordre=i * 10
+                    )
+            self.stdout.write("  menus en livraison importés")
 
         self.stdout.write(self.style.SUCCESS("Import terminé."))

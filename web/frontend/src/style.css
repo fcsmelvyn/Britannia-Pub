@@ -104,10 +104,10 @@ h3 {
 .accueil-photos img {
     width: 600px;
     max-width: 90%;
-    transition: transform 0.3s ease;
+    /* Découpe ronde autour du logo : masque les fines lignes du fichier SVG */
+    clip-path: circle(41.5% at 50% 49.2%);
 }
 
-.accueil-photos img:hover { transform: scale(1.05); }
 
 /* GRILLE PORTRAITS */
 .grid-portraits {
